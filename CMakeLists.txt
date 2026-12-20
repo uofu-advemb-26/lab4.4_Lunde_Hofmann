@@ -40,3 +40,4 @@ pico_sdk_init()
 #     picotool load -f $<TARGET_FILE:lab4_test_fifo> DEPENDS lab4_test_fifo)
 
 add_subdirectory(src/signaling)
+add_subdirectory(src/fifo)
