@@ -1,24 +1,24 @@
 #include "signaling.h"
 #include <message_buffer.h>
+#include <stdio.h>
 
 MessageBufferHandle_t msg_handle = NULL;
 
-//Stephen
 void signal_handle_calculation(SemaphoreHandle_t request, SemaphoreHandle_t response, struct signal_data *data){
+    printf("Waiting for request\n");
+    if (xSemaphoreTake(request, portMAX_DELAY)) {
+        printf("Request received\n");
+        data->output = data->input + 5;
+        printf("Sending response semaphore\n");;
+        xSemaphoreGive(response);
+    } 
     return;
 }
 
-
-//Nick
 BaseType_t signal_request_calculate(SemaphoreHandle_t request, SemaphoreHandle_t response, struct signal_data *data){
-    if (!msg_handle){
-        msg_handle = xMessageBufferCreate(1);
-    }
-
-    xMessageBufferSend(msg_handle, &data->input, sizeof(data->input), portMAX_DELAY);
+    printf("Requesting calculation\n");
     xSemaphoreGive(request);
-
-    // Wait for calculation to finish
-    xSemaphoreTake(response, portMAX_DELAY);
-    return xMessageBufferReceive(msg_handle, &data->output, 1, portMAX_DELAY) == 1;
+    BaseType_t obtained = xSemaphoreTake(response, 500);
+    printf("Response recieved\n");
+    return obtained;
 }
